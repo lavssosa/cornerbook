@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cornerbook is a fictional combat-sports booking experience. Explore a sample schedule and try booking a class locally.">
+  <meta name="theme-color" content="#11130f">
+  <title>Cornerbook — Find your round</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNSIgZmlsbD0iI2QzZmE1NyIvPjxwYXRoIGQ9Ik04IDIzVjloMTRNMTMgMjN2LTloOW0tNCA5di00aDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEzMTUxMCIgc3Ryb2tlLXdpZHRoPSIyLjMiIHN0cm9rZS1saW5lY2FwPSJzcXVhcmUiLz48L3N2Zz4K" type="image/svg+xml">
+  <style>
+:root {
+  color-scheme: dark;
+  --canvas:#11130f; --panel:#191c16; --panel2:#20241a; --line:#363d2c;
+  --text:#f4f4e9; --muted:#a9b29d; --lime:#d3fa57; --green:#b7d97b;
+  --mono:ui-monospace, SFMono-Regular, Consolas, monospace;
+  --display:Arial, Helvetica, sans-serif;
+  scroll-behavior:smooth;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--canvas); color:var(--text); font:16px/1.5 system-ui,sans-serif; }
+a { color:inherit; }
+a,button,select { -webkit-tap-highlight-color:transparent; }
+button,select { font:inherit; }
+a:focus-visible,button:focus-visible,select:focus-visible { outline:2px solid var(--lime); outline-offset:3px; }
+button:not([disabled]), select { cursor:pointer; }
+.wrap { width:min(1130px, calc(100% - 64px)); margin-inline:auto; }
+.skip { position:absolute; z-index:6; top:8px; left:8px; transform:translateY(-160%); color:var(--canvas); background:var(--lime); padding:12px; }
+.skip:focus { transform:none; }
+.top { border-bottom:1px solid var(--line); }
+.top-inner, .footer-inner { min-height:69px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.brand { display:inline-flex; align-items:center; gap:0; font:900 19px/1 var(--display); letter-spacing:-.07em; text-decoration:none; white-space:nowrap; }
+.brand span { color:var(--lime); }
+.brand img { margin-right:9px; }
+nav { display:flex; align-items:center; gap:24px; }
+nav a { color:var(--muted); font-size:14px; font-weight:650; text-decoration:none; white-space:nowrap; }
+nav a:hover { color:var(--text); }
+.booking-link { color:var(--text); padding:8px 11px; border:1px solid var(--line); }
+.booking-link span { display:inline-block; min-width:19px; margin-left:5px; background:var(--lime); color:#1e260c; text-align:center; font:700 12px/19px var(--mono); }
+.hero { display:grid; grid-template-columns:.94fr 1.06fr; align-items:center; gap:40px; padding-block:62px 58px; }
+.eyebrow { color:var(--green); margin:0 0 12px; font:700 11px/1.5 var(--mono); letter-spacing:.13em; }
+.live-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; background:var(--lime); box-shadow:0 0 10px #d3fa5770; }
+.slash { color:#718054; }
+h1,h2,h3,p { margin-top:0; }
+h1,h2,h3 { font-family:var(--display); }
+h1 { margin-bottom:18px; font-size:clamp(64px, 8.3vw, 118px); font-weight:900; line-height:.83; letter-spacing:-.09em; }
+h1 em { font-style:normal; color:var(--lime); }
+.lead { color:var(--muted); margin:0 0 22px; max-width:32ch; }
+.action { display:inline-flex; gap:15px; align-items:center; justify-content:center; min-height:43px; padding:9px 16px; border:1px solid var(--lime); background:var(--lime); color:#1a2210; font-weight:800; text-decoration:none; }
+.action:hover { background:#e2ff83; }
+.hero-action span { font-size:19px; }
+.hero-art { position:relative; margin:0; border:1px solid #495638; }
+.hero-art img { display:block; width:100%; height:auto; }
+.hero-art figcaption { position:absolute; bottom:11px; left:13px; right:13px; display:flex; justify-content:space-between; gap:10px; font:700 9px/1.2 var(--mono); color:#aab998; letter-spacing:.09em; }
+.schedule,.bookings { padding-block:38px 55px; border-top:1px solid var(--line); scroll-margin-top:14px; }
+.section-top { display:flex; align-items:flex-end; justify-content:space-between; gap:15px; margin-bottom:23px; }
+.section-top .eyebrow { margin-bottom:8px; }
+.index { display:inline-block; margin-right:7px; padding:2px 6px; border:1px solid #52683e; }
+h2 { margin:0 0 6px; font-weight:900; font-size:clamp(36px, 5vw, 60px); letter-spacing:-.075em; line-height:1; }
+.section-top p:not(.eyebrow) { color:var(--muted); margin:0; font-size:14px; }
+.week-tag { white-space:nowrap; padding:9px 12px; border:1px solid var(--line); background:var(--panel); font:12px/1.5 var(--mono); }
+.week-tag span { display:block; font-size:9px; letter-spacing:.12em; color:var(--muted); }
+.filters { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; padding:12px; border:1px solid var(--line); background:var(--panel); }
+.filter-label,.level { color:var(--muted); font:700 10px/1.3 var(--mono); letter-spacing:.09em; }
+.chips,.days { display:flex; gap:6px; flex-wrap:wrap; }
+.chip,.day,.subtle,.secondary { min-height:36px; border:1px solid #505843; background:transparent; color:var(--text); padding:6px 10px; font-weight:650; font-size:14px; }
+.chip:hover,.day:hover,.subtle:hover,.secondary:hover { background:#303826; }
+.chip[aria-pressed=true],.day[aria-pressed=true] { border-color:var(--lime); background:var(--lime); color:#17200e; }
+.level { display:flex; align-items:center; gap:8px; }
+.level select { min-height:36px; padding:5px 8px; color:var(--text); background:var(--panel2); border:1px solid #505843; font:550 14px/1.4 system-ui,sans-serif; letter-spacing:0; }
+.days { margin-top:12px; }
+.day { min-width:48px; }
+.results { font:700 11px/1.4 var(--mono); margin:16px 0 9px; color:var(--muted); letter-spacing:.1em; }
+.class-list,.booking-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+.class-card,.booked-card,.empty { border:1px solid var(--line); background:var(--panel); padding:16px; min-width:0; }
+.class-card { display:flex; flex-direction:column; gap:0; }
+.card-top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; margin-bottom:10px; }
+.class-time { margin:0; font:700 12px/1.4 var(--mono); color:var(--green); }
+.pill { display:inline-flex; background:#262f20; color:#d5ecab; padding:3px 6px; font:700 10px/1.3 var(--mono); }
+.pill.muay-thai { background:#392a20; color:#ffc592; }
+.pill.grappling { background:#282f40; color:#c6d6ff; }
+.class-card h3,.booked-card h3 { margin:0 0 5px; font-size:21px; letter-spacing:-.04em; line-height:1.15; }
+.class-meta,.seat-status,.empty p,.booked-card p { margin:0; color:var(--muted); font-size:14px; }
+.card-bottom { margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.card-bottom .action { min-height:36px; padding:5px 11px; font-size:14px; }
+.card-bottom button[disabled] { opacity:.75; background:var(--panel2); color:var(--muted); border-color:#505843; }
+.empty { grid-column:1/-1; }
+.empty h3 { font-size:19px; margin-bottom:4px; }
+.empty .secondary,.booked-card .secondary { margin-top:10px; }
+footer { border-top:1px solid var(--line); color:var(--muted); }
+footer p { margin:0; font-size:13px; }
+dialog { width:min(435px,calc(100% - 28px)); margin:auto; padding:25px; border:1px solid #6f8546; background:var(--panel); color:var(--text); }
+dialog::backdrop { background:#0a0c09b8; }
+dialog h2 { font-size:38px; margin-bottom:12px; }
+dialog p:not(.eyebrow) { margin:0 0 10px; }
+.dim { color:var(--muted); }
+.dialog-actions { display:flex; justify-content:flex-end; gap:8px; align-items:center; margin-top:19px; flex-wrap:wrap; }
+.notice { position:fixed; z-index:5; bottom:14px; right:14px; max-width:calc(100vw - 28px); background:#26321a; border:1px solid #688b40; color:#f3ffd8; padding:10px 13px; }
+.notice:empty { padding:0; border:0; }
+@media (max-width:900px) { .hero { gap:24px; } .class-list,.booking-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:640px) {
+  .wrap { width:calc(100% - 34px); }
+  .top-inner { gap:8px; min-height:58px; }
+  .brand { font-size:17px; }
+  .brand img { width:26px; height:26px; margin-right:5px; }
+  nav { gap:8px; }
+  nav a { font-size:12px; }
+  .booking-link { padding:6px; }
+  .booking-link span { margin-left:1px; min-width:16px; }
+  .hero { grid-template-columns:1fr; gap:20px; padding-block:34px 30px; }
+  .hero h1 { font-size:clamp(62px, 14vw, 89px); }
+  .hero-art figcaption { font-size:8px; }
+  .schedule,.bookings { padding-block:27px 37px; }
+  .section-top { gap:8px; }
+  .week-tag { padding:7px 8px; }
+  .filters { grid-template-columns:1fr; gap:8px; }
+  .level { justify-content:space-between; }
+  .days { gap:4px; }
+  .day { min-width:38px; padding-inline:5px; }
+  .class-list,.booking-list { grid-template-columns:1fr; }
+  .footer-inner { min-height:0; padding-block:16px; align-items:flex-start; flex-direction:column; gap:8px; }
+}
+@media (max-width:340px) { nav>a:first-child { display:none; } .week-tag { display:none; } }
+@media (prefers-reduced-motion:reduce) { :root { scroll-behavior:auto; } }
+
+</style>
+  
+</head>
+<body>
+  <a class="skip" href="#schedule">Skip to schedule</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#" aria-label="Cornerbook home"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNSIgZmlsbD0iI2QzZmE1NyIvPjxwYXRoIGQ9Ik04IDIzVjloMTRNMTMgMjN2LTloOW0tNCA5di00aDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEzMTUxMCIgc3Ryb2tlLXdpZHRoPSIyLjMiIHN0cm9rZS1saW5lY2FwPSJzcXVhcmUiLz48L3N2Zz4K" width="32" height="32" alt="">CORNER<span>BOOK</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#schedule">Schedule</a>
+        <a class="booking-link" href="#bookings">My bookings <span id="nav-count" aria-hidden="true">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> INDEPENDENT FIGHT STUDIO <span class="slash">//</span> DEMO</p>
+        <h1 id="headline">Find your<br><em>round.</em></h1>
+        <p class="lead">Boxing, Muay Thai and grappling. Pick a session that fits your level and save a spot in seconds.</p>
+        <a class="action hero-action" href="#schedule">Explore schedule <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M5 5l10 10M6 15h9V6" stroke="currentColor" stroke-width="1.8"/></svg></a>
+      </div>
+      <figure class="hero-art">
+        <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQwIDM4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBhcmlhLWhpZGRlbj0idHJ1ZSI+CjxkZWZzPgo8cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjMwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMzAgMEgwVjMwIiBzdHJva2U9IiMyNjJjMjMiIHN0cm9rZS13aWR0aD0iMSIvPjwvcGF0dGVybj4KPHBhdHRlcm4gaWQ9ImNyb3NzIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMCA4TDggMCIgc3Ryb2tlPSIjNGM1YzM3IiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+CjxsaW5lYXJHcmFkaWVudCBpZD0iZmxvb3IiIHgxPSIxNDAiIHkxPSIzMCIgeDI9IjU4MCIgeTI9IjM0MCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIHN0b3AtY29sb3I9IiMyOTM1MjEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNjE5MTIiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9Imdsb3ciPjxzdG9wIHN0b3AtY29sb3I9IiNjZmZiNTMiIHN0b3Atb3BhY2l0eT0iLjA3Ii8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlMGZmODIiIHN0b3Atb3BhY2l0eT0iLjY1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBmZjgyIiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImxpZ2h0Ij48c3RvcCBzdG9wLWNvbG9yPSIjYjVlYzQzIiBzdG9wLW9wYWNpdHk9Ii4yNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2I1ZWM0MyIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8cGF0aCBkPSJNMCAwaDY0MHYzODBIMHoiIGZpbGw9IiMxMjE2MTAiLz48cGF0aCBkPSJNMCAwaDY0MHYzODBIMHoiIGZpbGw9InVybCgjZ3JpZCkiLz48ZWxsaXBzZSBjeD0iMzU1IiBjeT0iMTg4IiByeD0iMzEwIiByeT0iMTgwIiBmaWxsPSJ1cmwoI2xpZ2h0KSIvPgo8cGF0aCBkPSJNNzAgMjMwbDMxMS0xMzIgMjA5IDEyMC0zMDMgMTI3eiIgc3Ryb2tlPSIjMzUzZDJjIiBzdHJva2UtZGFzaGFycmF5PSI0IDgiLz48cGF0aCBkPSJNMTExIDI0MWwyNjUtMTE1IDE3OSAxMDAtMjYyIDExMXoiIGZpbGw9IiNkNWZmNjAiIG9wYWNpdHk9Ii4wNCIvPgo8cGF0aCBkPSJNMTIyIDIzM2wyNTItMTA4IDE2MiA5NS0yNDkgMTA5eiIgZmlsbD0idXJsKCNmbG9vcikiIHN0cm9rZT0iIzk3YmI1NCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNMTIyIDIzM2wxNjUgOTZ2MTVsLTE2NS05N3pNMjg3IDMyOWwyNDktMTA5djE1TDI4NyAzNDR6IiBmaWxsPSJ1cmwoI2Nyb3NzKSIgc3Ryb2tlPSIjNTY2OTQwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNMTMzIDIzN2wyNDItMTAzIDE0NSA4NS0yMzQgMTAyeiIgc3Ryb2tlPSIjNWQ3NDNlIiBzdHJva2UtZGFzaGFycmF5PSIzIDUiLz4KPHBhdGggZD0iTTEyMyAyMjl2LTYxbDI1MS0xMDd2NjNtMS02NGwxNjEgOTV2NjJtLTEtNjFMMjg3IDI2NHY2NU0xMjMgMTY5bDE2NCA5NSIgc3Ryb2tlPSIjYmVlOTZlIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTEyMyAxODdsMjUwLTEwNyAxNjMgOTQtMjQ5IDEwOHpNMTIzIDIwNmwyNTEtMTA4IDE2MiA5NS0yNDkgMTA4eiIgc3Ryb2tlPSIjOTNhZDY4IiBzdHJva2Utd2lkdGg9IjEuMiIvPgo8cGF0aCBkPSJNMTIzIDIyNmwyNTAtMTA4IDE2MyA5NC0yNDkgMTA4eiIgc3Ryb2tlPSIjNmI4MTRhIiBzdHJva2Utd2lkdGg9IjEuMiIvPgo8cGF0aCBkPSJNMTIzIDE2NXY3M20yNTEtMTc4djcybTE2MiAyMXY3M00yODcgMjYwdjc2IiBzdHJva2U9IiNkYmZmOGEiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xMjMgMTY5djY1bTI1MS0xNjZ2NTVtMTYyIDM3djYwTTI4NyAyNjh2NjIiIHN0cm9rZT0iIzkyYmI1MiIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik0yNjYgMjA3bDU4LTI1IDM0IDE5LTU4IDI1eiIgZmlsbD0iIzlhYmI1OCIgb3BhY2l0eT0iLjQ1Ii8+PHBhdGggZD0iTTI4OSAyMDVsMTktOCA5IDUtMTkgOHpNMzEwIDE5NWw5LTQgOSA1LTkgNHoiIGZpbGw9IiNkYWZmOGIiLz4KPHBhdGggZD0iTTM3MCA1MnY4NW0xNjUgNXY5NG0tMjUyIDE2djk2IiBzdHJva2U9InVybCgjZ2xvdykiIHN0cm9rZS13aWR0aD0iMTIiLz4KPGNpcmNsZSBjeD0iMzc0IiBjeT0iNTgiIHI9IjMiIGZpbGw9IiNlMmZmOTkiLz48Y2lyY2xlIGN4PSI1MzYiIGN5PSIxNTEiIHI9IjMiIGZpbGw9IiNlMmZmOTkiLz48Y2lyY2xlIGN4PSIyODciIGN5PSIyNTkiIHI9IjMiIGZpbGw9IiNlMmZmOTkiLz4KPHBhdGggZD0iTTI4IDM0aDI3bS0xMy0xM3YyN201MzYgMjkxaDI3bS0xMy0xM3YyN001NDQgMzdoNjdtLTMyIDZoMzJNMjUgMzQzaDY3bS02NyA2aDMyIiBzdHJva2U9IiM2NDc1NDkiLz4KPC9zdmc+Cg==" alt="" width="640" height="380">
+        <figcaption><span>01 / THE TRAINING FLOOR</span><span>STUDIO BLUEPRINT</span></figcaption>
+      </figure>
+    </section>
+
+    <section id="schedule" class="schedule wrap" aria-labelledby="schedule-heading">
+      <div class="section-top">
+        <div>
+          <p class="eyebrow"><span class="index">01</span> THE SCHEDULE</p>
+          <h2 id="schedule-heading">On the mats.</h2>
+          <p>A sample training week. All times are studio local.</p>
+        </div>
+        <div class="week-tag"><span>SAMPLE WEEK</span><strong>MON – SAT</strong></div>
+      </div>
+
+      <div class="filters">
+        <div class="filter-label" id="discipline-label">DISCIPLINE</div>
+        <div class="chips" id="disciplines" role="group" aria-labelledby="discipline-label">
+          <button type="button" class="chip" data-discipline="all" aria-pressed="true">All classes</button>
+          <button type="button" class="chip" data-discipline="boxing" aria-pressed="false">Boxing</button>
+          <button type="button" class="chip" data-discipline="muay-thai" aria-pressed="false">Muay Thai</button>
+          <button type="button" class="chip" data-discipline="grappling" aria-pressed="false">Grappling</button>
+        </div>
+        <label class="level">LEVEL
+          <select id="level"><option value="all">Any level</option><option value="beginner">Beginner</option><option value="all-levels">All levels</option><option value="intermediate">Intermediate</option></select>
+        </label>
+      </div>
+      <div class="days" id="days" role="group" aria-label="Filter by day">
+        <button type="button" class="day" data-day="all" aria-pressed="true">All days</button>
+        <button type="button" class="day" data-day="Mon" aria-pressed="false" aria-label="Monday">Mon</button>
+        <button type="button" class="day" data-day="Tue" aria-pressed="false" aria-label="Tuesday">Tue</button>
+        <button type="button" class="day" data-day="Wed" aria-pressed="false" aria-label="Wednesday">Wed</button>
+        <button type="button" class="day" data-day="Thu" aria-pressed="false" aria-label="Thursday">Thu</button>
+        <button type="button" class="day" data-day="Fri" aria-pressed="false" aria-label="Friday">Fri</button>
+        <button type="button" class="day" data-day="Sat" aria-pressed="false" aria-label="Saturday">Sat</button>
+      </div>
+
+      <p class="results" id="result-count" aria-live="polite"></p>
+      <div class="class-list" id="class-list"></div>
+      <noscript><p>JavaScript is required to filter the schedule and save demo bookings.</p></noscript>
+    </section>
+
+    <section id="bookings" class="bookings wrap" aria-labelledby="bookings-heading">
+      <div class="section-top">
+        <div>
+          <p class="eyebrow"><span class="index">02</span> YOUR CORNER</p>
+          <h2 id="bookings-heading">My bookings.</h2>
+          <p>Saved in this browser only. Nothing is sent to a studio.</p>
+        </div>
+      </div>
+      <div id="booking-list" class="booking-list"></div>
+    </section>
+  </main>
+
+  <dialog id="confirm" aria-labelledby="dialog-title">
+    <p class="eyebrow">LOCAL DEMO</p>
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-info"></p>
+    <p class="dim" id="dialog-note"></p>
+    <div class="dialog-actions">
+      <button type="button" class="subtle" id="dialog-close">Go back</button>
+      <button type="button" class="action" id="dialog-confirm"></button>
+    </div>
+  </dialog>
+  <div id="notice" class="notice" role="status" aria-atomic="true"></div>
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="brand" href="#" aria-label="Cornerbook home"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNSIgZmlsbD0iI2QzZmE1NyIvPjxwYXRoIGQ9Ik04IDIzVjloMTRNMTMgMjN2LTloOW0tNCA5di00aDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEzMTUxMCIgc3Ryb2tlLXdpZHRoPSIyLjMiIHN0cm9rZS1saW5lY2FwPSJzcXVhcmUiLz48L3N2Zz4K" width="26" height="26" alt="">CORNER<span>BOOK</span></a>
+      <p>Fictional studio. Portfolio project. No real reservations or payments.</p>
+    </div>
+  </footer>
+<script>
+"use strict";
+
+const classes = [
+  { id: "m1", day: "Mon", time: "07:00", discipline: "boxing", title: "Boxing fundamentals", level: "beginner", coach: "Coach Lee", minutes: 45, spots: 5 },
+  { id: "m2", day: "Mon", time: "18:30", discipline: "muay-thai", title: "Muay Thai padwork", level: "all-levels", coach: "Coach Rivera", minutes: 60, spots: 3 },
+  { id: "t1", day: "Tue", time: "19:00", discipline: "grappling", title: "No-gi essentials", level: "beginner", coach: "Coach Moss", minutes: 60, spots: 6 },
+  { id: "w1", day: "Wed", time: "12:00", discipline: "boxing", title: "Footwork & timing", level: "intermediate", coach: "Coach Lee", minutes: 45, spots: 2 },
+  { id: "w2", day: "Wed", time: "18:30", discipline: "muay-thai", title: "Muay Thai fundamentals", level: "beginner", coach: "Coach Rivera", minutes: 60, spots: 4 },
+  { id: "h1", day: "Thu", time: "18:00", discipline: "grappling", title: "No-gi transitions", level: "intermediate", coach: "Coach Moss", minutes: 60, spots: 0 },
+  { id: "f1", day: "Fri", time: "07:00", discipline: "boxing", title: "Bagwork rounds", level: "all-levels", coach: "Coach Lee", minutes: 45, spots: 4 },
+  { id: "f2", day: "Fri", time: "17:30", discipline: "muay-thai", title: "Clinch technique", level: "intermediate", coach: "Coach Rivera", minutes: 60, spots: 2 },
+  { id: "s1", day: "Sat", time: "10:00", discipline: "grappling", title: "Open mat", level: "all-levels", coach: "Coach Moss", minutes: 75, spots: 7 }
+];
+
+const disciplineNames = { boxing: "BOXING", "muay-thai": "MUAY THAI", grappling: "GRAPPLING" };
+const levelNames = { beginner: "Beginner", "all-levels": "All levels", intermediate: "Intermediate" };
+const dayNames = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" };
+const storageKey = "cornerbook.demo.bookings.v1";
+const knownIds = new Set(classes.filter(item => item.spots > 0).map(item => item.id));
+const filters = { discipline: "all", day: "all", level: "all" };
+const classesEl = document.querySelector("#class-list");
+const bookingsEl = document.querySelector("#booking-list");
+const resultCount = document.querySelector("#result-count");
+const level = document.querySelector("#level");
+const dialog = document.querySelector("#confirm");
+const dialogTitle = document.querySelector("#dialog-title");
+const dialogInfo = document.querySelector("#dialog-info");
+const dialogNote = document.querySelector("#dialog-note");
+const dialogConfirm = document.querySelector("#dialog-confirm");
+const notice = document.querySelector("#notice");
+let bookings = readBookings();
+let pending = null;
+let returnFocus = null;
+let noticeTimer;
+
+function readBookings() {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    return new Set(Array.isArray(data) ? data.filter(id => knownIds.has(id)) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify([...bookings]));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function make(tag, className = "", text = "") {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function resetFilters() {
+  Object.assign(filters, { discipline: "all", day: "all", level: "all" });
+  level.value = "all";
+  renderSchedule();
+  document.querySelector('[data-discipline="all"]').focus();
+}
+
+function renderSchedule() {
+  for (const button of document.querySelectorAll("[data-discipline], [data-day]")) {
+    const key = button.hasAttribute("data-discipline") ? "discipline" : "day";
+    button.setAttribute("aria-pressed", String(filters[key] === button.dataset[key]));
+  }
+  const visible = classes.filter(item => Object.entries(filters).every(([key, value]) => value === "all" || item[key] === value));
+  resultCount.textContent = visible.length === 1 ? "1 SESSION" : `${visible.length} SESSIONS`;
+  classesEl.replaceChildren();
+  if (!visible.length) {
+    const empty = make("div", "empty");
+    const reset = make("button", "secondary", "Clear filters");
+    reset.type = "button";
+    reset.addEventListener("click", resetFilters);
+    empty.append(make("h3", "", "No sessions match"), make("p", "", "Try a different day, discipline or level."), reset);
+    classesEl.append(empty);
+    return;
+  }
+  for (const item of visible) {
+    const booked = bookings.has(item.id);
+    const card = make("article", "class-card");
+    card.dataset.id = item.id;
+    const top = make("div", "card-top");
+    top.append(make("p", "class-time", `${item.day.toUpperCase()} / ${item.time}`),
+      make("span", `pill ${item.discipline}`, disciplineNames[item.discipline]));
+    const meta = `${levelNames[item.level]} · ${item.minutes} min · ${item.coach}`;
+    const bottom = make("div", "card-bottom");
+    const seat = booked ? "Saved to your bookings" : item.spots ? `${item.spots} spot${item.spots === 1 ? "" : "s"} left` : "No spots left";
+    const button = make("button", booked ? "secondary" : "action", booked ? "Booked" : item.spots ? "Book a spot" : "Full");
+    button.type = "button";
+    button.disabled = !item.spots;
+    button.setAttribute("aria-label", `${booked ? "Manage booking for" : item.spots ? "Book a spot for" : "Full session:"} ${item.title}`);
+    if (booked) {
+      button.addEventListener("click", () => {
+        document.querySelector(`.booked-card[data-id="${item.id}"] button`).focus();
+      });
+    } else if (item.spots) {
+      button.addEventListener("click", () => openDialog(item, "book", button));
+    }
+    bottom.append(make("span", "seat-status", seat), button);
+    card.append(top, make("h3", "", item.title), make("p", "class-meta", meta), bottom);
+    classesEl.append(card);
+  }
+}
+
+function renderBookings() {
+  const items = classes.filter(item => bookings.has(item.id));
+  const count = document.querySelector("#nav-count");
+  count.textContent = items.length;
+  count.parentElement.setAttribute("aria-label", `My bookings, ${items.length} saved`);
+  bookingsEl.replaceChildren();
+  if (!items.length) {
+    const empty = make("div", "empty");
+    empty.append(make("h3", "", "No bookings yet"), make("p", "", "Choose a session from the schedule to fill your corner."));
+    bookingsEl.append(empty);
+    return;
+  }
+  for (const item of items) {
+    const card = make("article", "booked-card");
+    card.dataset.id = item.id;
+    const cancel = make("button", "secondary", "Cancel booking");
+    cancel.type = "button";
+    cancel.setAttribute("aria-label", `Cancel booking for ${item.title}`);
+    cancel.addEventListener("click", () => openDialog(item, "cancel", cancel));
+    card.append(make("h3", "", item.title),
+      make("p", "", `${dayNames[item.day]} · ${item.time} · ${item.coach}`), cancel);
+    bookingsEl.append(card);
+  }
+}
+
+function openDialog(item, action, trigger) {
+  pending = { item, action };
+  returnFocus = trigger;
+  dialogTitle.textContent = action === "book" ? "Book this session?" : "Cancel this booking?";
+  dialogInfo.textContent = `${item.title} · ${dayNames[item.day]} at ${item.time}`;
+  dialogNote.textContent = action === "book"
+    ? "This only saves a demo booking in this browser."
+    : "This removes the session from your demo bookings.";
+  dialogConfirm.textContent = action === "book" ? "Confirm booking" : "Cancel booking";
+  dialog.showModal();
+  document.querySelector("#dialog-close").focus();
+}
+
+function announce(message) {
+  notice.textContent = message;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { notice.textContent = ""; }, 4500);
+}
+
+dialog.addEventListener("close", () => {
+  if (returnFocus?.isConnected) returnFocus.focus();
+  returnFocus = null;
+  pending = null;
+});
+document.querySelector("#dialog-close").addEventListener("click", () => dialog.close());
+dialogConfirm.addEventListener("click", () => {
+  if (!pending) return;
+  const { item, action } = pending;
+  if (action === "book") bookings.add(item.id);
+  else bookings.delete(item.id);
+  const saved = persist();
+  renderSchedule();
+  renderBookings();
+  returnFocus = document.querySelector(`.class-card[data-id="${item.id}"] button`)
+    || document.querySelector(".booking-link");
+  dialog.close();
+  announce((action === "book" ? "Booked: " : "Cancelled: ") + item.title +
+    (saved ? "." : ". Browser storage is unavailable; this change lasts until refresh."));
+});
+for (const button of document.querySelectorAll("[data-discipline], [data-day]")) {
+  button.addEventListener("click", () => {
+    const key = button.hasAttribute("data-discipline") ? "discipline" : "day";
+    filters[key] = button.dataset[key];
+    renderSchedule();
+  });
+}
+level.addEventListener("change", () => {
+  filters.level = level.value;
+  renderSchedule();
+});
+window.addEventListener("storage", event => {
+  if (event.key === storageKey || event.key === null) {
+    bookings = readBookings();
+    renderSchedule();
+    renderBookings();
+  }
+});
+renderSchedule();
+renderBookings();
+
+</script>
+</body>
+</html>
