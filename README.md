@@ -1,5 +1,7 @@
 # Cornerbook
 
+[Open the live demo](https://lavssosa.github.io/cornerbook/)
+
 A fictional fight-studio booking interface built with semantic HTML, CSS and vanilla JavaScript. No build step, external packages, fonts, analytics, accounts, API, payments or real bookings. The illustrated ring is an original local SVG. Coaches and schedule data are fictional.
 
 ## Run locally
